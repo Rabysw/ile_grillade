@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ms Grillade — Menu</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root {
+    --bg: #0f0d0b;
+    --surface: #1a1714;
+    --orange: #e8612a;
+    --gold: #c8922a;
+    --cream: #f0e8d8;
+    --muted: #8a7d6e;
+    --border: rgba(200,146,42,0.2);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--cream);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .hero {
+    text-align: center;
+    padding: 3rem 1.5rem 2rem;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -60px; left: 50%;
+    transform: translateX(-50%);
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(232,97,42,0.15) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.5rem, 8vw, 4.5rem);
+    line-height: 1;
+    margin-bottom: 0.5rem;
+  }
+  .hero-title span { color: var(--orange); }
+  .hero-sub {
+    font-size: 0.8rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .flame { font-size: 1.2rem; margin: 0 6px; }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    justify-content: center;
+    gap: 0;
+    padding: 1.5rem 1.5rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .tab {
+    padding: 0.6rem 1.8rem;
+    font-size: 0.85rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    color: var(--muted);
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+  }
+  .tab.active { color: var(--orange); border-bottom-color: var(--orange); }
+
+  /* MENU */
+  .content { padding: 1.5rem; max-width: 600px; margin: 0 auto; }
+  .pane { display: none; }
+  .pane.active { display: block; }
+
+  .section-label {
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin: 1.5rem 0 0.8rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .menu-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem;
+    margin-bottom: 0.75rem;
+  }
+  .menu-card.featured {
+    border-color: rgba(232,97,42,0.4);
+    background: linear-gradient(135deg, #1f1a16, #1a1714);
+  }
+  .item-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+  .item-name {
+    font-size: 1.1rem;
+    font-weight: 500;
+    color: var(--cream);
+  }
+  .item-price {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    color: var(--orange);
+    white-space: nowrap;
+  }
+  .item-desc {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-top: 6px;
+    line-height: 1.5;
+  }
+  .item-variants { margin-top: 10px; }
+  .variant-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    padding: 5px 0;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .variant-row .vprice { color: var(--cream); font-weight: 500; }
+
+  .solo-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .solo-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.75rem;
+    text-align: center;
+  }
+  .solo-name { font-size: 0.75rem; color: var(--muted); margin-bottom: 4px; }
+  .solo-price { font-size: 1rem; font-weight: 500; color: var(--cream); }
+  .solo-item.free .solo-price { color: #5cb85c; font-size: 0.8rem; }
+
+  .payment-bar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+    margin-top: 0.75rem;
+    display: flex;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+  }
+  .pay-item { font-size: 0.85rem; }
+  .pay-label { color: var(--muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; }
+  .pay-num { color: var(--gold); font-weight: 500; }
+
+  .footer-note {
+    text-align: center;
+    font-size: 0.75rem;
+    color: var(--muted);
+    padding: 1.5rem 0 2rem;
+    letter-spacing: 0.1em;
+  }
+
+  /* QR PAGE */
+  .qr-wrap { padding-top: 0.5rem; }
+  .qr-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+  }
+  .qr-card label { font-size: 0.8rem; color: var(--muted); display: block; margin-bottom: 8px; }
+  .qr-card input {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    color: var(--cream);
+    font-size: 0.9rem;
+    outline: none;
+    margin-bottom: 10px;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .qr-card input:focus { border-color: var(--orange); }
+  .btn {
+    width: 100%;
+    background: var(--orange);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: opacity 0.2s;
+  }
+  .btn:hover { opacity: 0.85; }
+  .btn-outline {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--cream);
+    margin-top: 8px;
+  }
+  .qr-result {
+    display: none;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    text-align: center;
+    margin-bottom: 1rem;
+  }
+  #qr-output { display: inline-block; background: white; padding: 12px; border-radius: 8px; margin-bottom: 1rem; }
+  #qr-output img, #qr-output canvas { display: block; }
+  .qr-url { font-size: 0.75rem; color: var(--muted); word-break: break-all; margin-bottom: 12px; }
+
+  .steps { list-style: none; }
+  .steps li {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .steps li:last-child { border-bottom: none; }
+  .step-num {
+    min-width: 24px; height: 24px;
+    background: rgba(232,97,42,0.15);
+    color: var(--orange);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.75rem; font-weight: 500;
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-title">Grillade</div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="show('menu',this)">Menu</div>
+</div>
+
+<!-- MENU -->
+<div class="content">
+  <div id="pane-menu" class="pane active">
+
+    <div class="section-label">Plats complets</div>
+
+    <div class="menu-card featured">
+      <div class="item-header">
+        <div>
+          <div class="item-name">Plat</div>
+          <div class="item-desc">Brochette d'ailes de poulet · Brochette saucisse<br>Portion de frite ou d'aloco · Sauce piment maison</div>
+        </div>
+        <div class="item-price">1 500f</div>
+      </div>
+    </div>
+
+    <div class="menu-card">
+      <div class="item-header">
+        <div>
+          <div class="item-name">Plat Économique</div>
+          <div class="item-desc">Brochette gésier de dinde · Brochette saucisse · Portion de frite</div>
+        </div>
+        <div class="item-price">1 200f</div>
+      </div>
+    </div>
+
+    <div class="section-label">Accompagnement & Spécialité</div>
+
+    <div class="menu-card">
+      <div class="item-header">
+        <div>
+          <div class="item-name">Portion Aloco</div>
+          <div class="item-desc">Banane plantain frite · Sauce tomate · Piment frais</div>
+        </div>
+        <div class="item-price">700f</div>
+      </div>
+    </div>
+
+    <div class="menu-card">
+      <div class="item-header">
+        <div>
+          <div class="item-name">Corn Dog</div>
+          <div class="item-desc">Saucisse enrobée de pâte de maïs frite<br>Croustillant dehors, moelleux dedans</div>
+        </div>
+      </div>
+      <div class="item-variants">
+        <div class="variant-row"><span>Sans fromage</span><span class="vprice">1 000f</span></div>
+        <div class="variant-row"><span>Avec fromage fondu</span><span class="vprice">1 500f</span></div>
+      </div>
+    </div>
+
+    <div class="section-label">À la brochette / Solo</div>
+
+    <div class="solo-grid">
+      <div class="solo-item"><div class="solo-name">Brochette poulet</div><div class="solo-price">500f</div></div>
+      <div class="solo-item"><div class="solo-name">Brochette gésier</div><div class="solo-price">500f</div></div>
+      <div class="solo-item"><div class="solo-name">Brochette saucisse</div><div class="solo-price">500f</div></div>
+      <div class="solo-item"><div class="solo-name">Portion frite</div><div class="solo-price">500f</div></div>
+      <div class="solo-item"><div class="solo-name">Portion aloco</div><div class="solo-price">700f</div></div>
+      <div class="solo-item free"><div class="solo-name">Sauce piment</div><div class="solo-price">Offert ✓</div></div>
+    </div>
+
+    <div class="payment-bar">
+      <div class="pay-item"><div class="pay-label">MoMo</div><div class="pay-num">0153 710 411</div></div>
+      <div class="pay-item"><div class="pay-label">Celtis Cash</div><div class="pay-num">0140 110 400</div></div>
+    </div>
+
+    <div class="footer-note">Tout préparé sur place · Viandes marinées · Grillé à la commande</div>
+  </div>
+
+</div>
+
+<script>
+function show(id, el){
+  document.querySelectorAll('.pane').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('pane-'+id).classList.add('active');
+  el.classList.add('active');
+}
+
+function genQR(){
+  const url = document.getElementById('url-input').value.trim();
+  if(!url){ alert('Entre un lien d\'abord'); return; }
+  const out = document.getElementById('qr-output');
+  out.innerHTML = '';
+  new QRCode(out, {
+    text: url, width: 200, height: 200,
+    colorDark: '#000000', colorLight: '#ffffff',
+    correctLevel: QRCode.CorrectLevel.H
+  });
+  document.getElementById('qr-url-label').textContent = url;
+  document.getElementById('qr-result').style.display = 'block';
+}
+
+function dlQR(){
+  const canvas = document.querySelector('#qr-output canvas');
+  const img = document.querySelector('#qr-output img');
+  if(canvas){
+    const a = document.createElement('a');
+    a.download = 'qrcode-ms-grillade.png';
+    a.href = canvas.toDataURL(); a.click();
+  } else if(img){
+    const a = document.createElement('a');
+    a.download = 'qrcode-ms-grillade.png';
+    a.href = img.src; a.click();
+  }
+}
+</script>
+</body>
+</html>
